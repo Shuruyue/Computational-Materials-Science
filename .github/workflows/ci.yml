@@ -42,6 +42,9 @@ jobs:
       - name: week05
         working-directory: week05/work
         run: pytest -q
+      - name: week06
+        working-directory: week06/work
+        run: pytest -q
       - name: Interactive page vs weekly modules (Node.js)
         working-directory: web
         run: pytest -q

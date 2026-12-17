@@ -1,2 +1,5 @@
+# LF in the repository and in every checkout
+* text=auto eol=lf
+
 # The notebook HTML exports are generated (jupyter nbconvert); the notebooks themselves are hand-written
 week*/work/*.html linguist-generated=true

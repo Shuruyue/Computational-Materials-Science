@@ -234,7 +234,7 @@ Most values of the course's reference solution agree with this run to the digits
 | `work/cg.py` | matrix-free `lap`, `cg`, `sd`, `poisson_dst`, the manufactured solution and the error equation |
 | `work/ode.py` | forward / backward Euler, trapezoidal rule, RK4, stability functions, 40-digit `dcos` and `dsin` |
 | `work/robertson.py` | rates, analytic Jacobian, fast and slow eigenvalues, `solve` (wraps `solve_ivp`), fixed-step RK4, backward Euler + Newton |
-| `work/test_*.py` | 70 tests (69 when the notebook was run; a test for the Newton warning was added later) |
+| `work/test_*.py` | 70 tests |
 | `work/lab03.ipynb`, `work/lab03.html` | the executed notebook |
 | `work/figures/` | the five figures above |
 

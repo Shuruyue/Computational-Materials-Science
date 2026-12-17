@@ -70,7 +70,7 @@ To read the results without running anything, open `lab*.ipynb` on GitHub (outpu
 
 ## Reproducibility
 
-Results set by truncation error (orders, exact error formulas, closed forms, physical values, the 40-digit reruns) reproduce to every printed digit on other machines. Results set by round-off depend on the NumPy / LAPACK build and the CPU, and are quoted as the values of this run: the left arm of each V, the complex-step error of 0 (one unit in the last place on other builds), the D₀ round-off slope (−1.009 in this run, −1.038 on another build) and the error of the Hilbert solve at n = 12 (24% in this run; 28% and 70% on other builds). The tests check these only against their bounds, so they pass on any platform. The notebooks were run with Python 3.12 from conda-forge ([environment.yml](environment.yml)); CI runs the tests and the page check on every push.
+Results set by truncation error (orders, exact error formulas, closed forms, physical values, the 40-digit reruns) reproduce to every printed digit on other machines. Results set by round-off depend on the NumPy / LAPACK build and the CPU, and are quoted as the values of this run: the left arm of each V, the complex-step error of 0 (one unit in the last place on other builds), the D₀ round-off slope (−1.009 in this run, −1.038 on another build) and the error of the Hilbert solve at n = 12 (24% in this run; 28% and 70% on other builds). The tests check these only against their bounds, so they pass on any platform. The notebooks were run with Python 3.12 from conda-forge ([environment.yml](environment.yml)); CI runs the tests and the page check with Python 3.12 and 3.14 on every push.
 
 ## Not included
 

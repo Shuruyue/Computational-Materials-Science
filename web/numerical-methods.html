@@ -528,10 +528,13 @@ const METHODS = { fe: { label: "forward Euler", color: "var(--s2)" }, be: { labe
 const SCOL = { forward: "var(--s2)", central: "var(--s1)", one_sided3: "var(--s3)", richardson5: "var(--s4)", complex: "var(--s5)" };
 const DEFAULT = { tab: "w1", fun: "sin", T: true, S: true, F: true, x0: 1, st: "forward,central,richardson5,complex", lead: true, lam: -10, N: 40, m: "fe,be,tr,rk4", r4: 0.4, M4: 100, cor: "cs" };
 const S = Object.assign({}, DEFAULT);
-for (const [k, v] of new URLSearchParams(location.hash.slice(1))) if (k in DEFAULT) S[k] = typeof DEFAULT[k] === "number" ? (isFinite(+v) ? +v : DEFAULT[k]) : typeof DEFAULT[k] === "boolean" ? v === "1" : v;
-if (!(S.fun in INTEGRANDS)) S.fun = "sin";
+// a shared link sets the state: only the keys of DEFAULT (not inherited ones such as toString), each number clamped
+// to the range of its control, so that a hand-edited hash cannot ask for 10^9 time steps or a positive λ
+for (const [k, v] of new URLSearchParams(location.hash.slice(1))) if (Object.prototype.hasOwnProperty.call(DEFAULT, k)) S[k] = typeof DEFAULT[k] === "number" ? (isFinite(+v) ? +v : DEFAULT[k]) : typeof DEFAULT[k] === "boolean" ? v === "1" : v;
+if (!Object.prototype.hasOwnProperty.call(INTEGRANDS, S.fun)) S.fun = "sin";
 if (S.cor !== "cs" && S.cor !== "mean") S.cor = "cs";
 S.r4 = Math.min(0.6, Math.max(0.05, S.r4)); S.M4 = Math.min(400, Math.max(10, Math.round(S.M4)));
+S.x0 = +Math.min(3.1, Math.max(0.05, S.x0)).toFixed(3); S.lam = Math.min(-1, Math.max(-10000, Math.round(S.lam))); S.N = Math.min(20000, Math.max(5, Math.round(S.N)));
 const theme = new URLSearchParams(location.search).get("theme"); if (theme === "dark" || theme === "light") document.documentElement.dataset.theme = theme;
 function saveHash() { const p = new URLSearchParams(); for (const k in DEFAULT) if (S[k] !== DEFAULT[k]) p.set(k, typeof S[k] === "boolean" ? (S[k] ? "1" : "0") : S[k]); history.replaceState(null, "", p.toString() ? "#" + p.toString() : location.pathname + location.search); }
 const listHas = (key, v) => S[key].split(",").includes(v);
@@ -565,6 +568,7 @@ slider($("w4ctl"), { k: "r4", lab: "r = DΔt/Δx²", u: "", min: 0.05, max: 0.6,
 slider($("w4ctl"), { k: "M4", lab: "Intervals M", u: "(Δx = 10/M)", min: 10, max: 400, map: (v) => Math.log10(v), inv: (v) => Math.pow(10, v), round: (v) => Math.round(v) });
 for (const b of $("w4cor").querySelectorAll("button")) b.addEventListener("click", () => { S.cor = b.dataset.v; update(); });
 const TABS = ["w1", "w2", "w3", "w4", "about"];
+if (!TABS.includes(S.tab)) S.tab = DEFAULT.tab;   // an unknown tab in the link would hide every panel
 for (const t of TABS) $("t-" + t).addEventListener("click", () => { S.tab = t; update(); });
 
 // =================================================================== week 1

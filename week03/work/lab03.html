@@ -7837,7 +7837,7 @@ a.anchor-link {
 </tr>
 <tr>
 <td><code>test_*.py</code></td>
-<td>Automated tests (69)</td>
+<td>Automated tests (70)</td>
 </tr>
 <tr>
 <td><code>figures/</code></td>
@@ -7933,7 +7933,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Automated-tests-(69)">Automated tests (69)<a class="anchor-link" href="#Automated-tests-(69)">¶</a></h2><p>The functions are in six <code>.py</code> files; the cell below runs pytest and lists every result. Each test checks a property predicted by the derivation, not just that "a number comes out":</p>
+<h2 id="Automated-tests-(70)">Automated tests (70)<a class="anchor-link" href="#Automated-tests-(70)">¶</a></h2><p>The functions are in six <code>.py</code> files; the cell below runs pytest and lists every result. Each test checks a property predicted by the derivation, not just that "a number comes out":</p>
 <ul>
 <li><code>test_linear_algebra.py</code><ul>
 <li>The numbers of lecture notes §0.1, §0.2 and hand-calculation exercise 0.</li>
@@ -7964,7 +7964,7 @@ a.anchor-link {
 <li><code>test_robertson.py</code><ul>
 <li>Every column of the rates and of the Jacobian sums to 0; the Jacobian agrees with the complex step.</li>
 <li>The quadratic for the fast and slow eigenvalues.</li>
-<li>The logarithmic time grid; conservation in backward Euler; stability and blow-up of RK4; the reference solution at t = 40.</li>
+<li>The logarithmic time grid; conservation in backward Euler, and a warning when its Newton iteration does not converge; stability and blow-up of RK4; the reference solution at t = 40.</li>
 </ul>
 </li>
 </ul>
@@ -7994,8 +7994,8 @@ a.anchor-link {
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>============================= test session starts =============================
-collecting ... collected 69 items
+<pre>============================= test session starts ==============================
+collecting ... collected 70 items
 
 test_cg.py::test_lap_is_the_5_point_matrix PASSED                        [  1%]
 test_cg.py::test_cg_and_dst_match_direct_solve PASSED                    [  2%]
@@ -8005,60 +8005,61 @@ test_cg.py::test_manufactured_solution_and_error_term PASSED             [  7%]
 test_cg.py::test_kappa_formula PASSED                                    [  8%]
 test_cg.py::test_cg_iterations_and_sd_prediction PASSED                  [ 10%]
 test_linear_algebra.py::test_matvec_and_elimination_by_hand PASSED       [ 11%]
-test_linear_algebra.py::test_lecture_exercise_0 PASSED                   [ 13%]
+test_linear_algebra.py::test_lecture_exercise_0 PASSED                   [ 12%]
 test_linear_algebra.py::test_gauss_matches_lapack[5] PASSED              [ 14%]
 test_linear_algebra.py::test_gauss_matches_lapack[50] PASSED             [ 15%]
 test_linear_algebra.py::test_gauss_matches_lapack[200] PASSED            [ 17%]
 test_linear_algebra.py::test_tridiag_matrix_layout PASSED                [ 18%]
 test_linear_algebra.py::test_t_eigenvalues[3] PASSED                     [ 20%]
 test_linear_algebra.py::test_t_eigenvalues[10] PASSED                    [ 21%]
-test_linear_algebra.py::test_t_eigenvalues[37] PASSED                    [ 23%]
+test_linear_algebra.py::test_t_eigenvalues[37] PASSED                    [ 22%]
 test_linear_algebra.py::test_t_condition[10] PASSED                      [ 24%]
-test_linear_algebra.py::test_t_condition[100] PASSED                     [ 26%]
+test_linear_algebra.py::test_t_condition[100] PASSED                     [ 25%]
 test_linear_algebra.py::test_exact_hilbert_inverse PASSED                [ 27%]
 test_linear_algebra.py::test_hilbert_condition_matches_numpy_while_numpy_still_can[4] PASSED [ 28%]
 test_linear_algebra.py::test_hilbert_condition_matches_numpy_while_numpy_still_can[6] PASSED [ 30%]
 test_linear_algebra.py::test_hilbert_condition_matches_numpy_while_numpy_still_can[8] PASSED [ 31%]
-test_linear_algebra.py::test_hilbert_condition_matches_numpy_while_numpy_still_can[10] PASSED [ 33%]
+test_linear_algebra.py::test_hilbert_condition_matches_numpy_while_numpy_still_can[10] PASSED [ 32%]
 test_linear_algebra.py::test_hilbert_condition_growth PASSED             [ 34%]
-test_linear_algebra.py::test_hilbert_small_residual_error_below_kappa_eps[4] PASSED [ 36%]
+test_linear_algebra.py::test_hilbert_small_residual_error_below_kappa_eps[4] PASSED [ 35%]
 test_linear_algebra.py::test_hilbert_small_residual_error_below_kappa_eps[6] PASSED [ 37%]
-test_linear_algebra.py::test_hilbert_small_residual_error_below_kappa_eps[8] PASSED [ 39%]
+test_linear_algebra.py::test_hilbert_small_residual_error_below_kappa_eps[8] PASSED [ 38%]
 test_linear_algebra.py::test_hilbert_small_residual_error_below_kappa_eps[10] PASSED [ 40%]
-test_linear_algebra.py::test_hilbert_small_residual_error_below_kappa_eps[12] PASSED [ 42%]
-test_linear_algebra.py::test_hilbert_small_residual_error_below_kappa_eps[14] PASSED [ 43%]
+test_linear_algebra.py::test_hilbert_small_residual_error_below_kappa_eps[12] PASSED [ 41%]
+test_linear_algebra.py::test_hilbert_small_residual_error_below_kappa_eps[14] PASSED [ 42%]
 test_ode.py::test_decimal_trig PASSED                                    [ 44%]
-test_ode.py::test_one_step_table PASSED                                  [ 46%]
+test_ode.py::test_one_step_table PASSED                                  [ 45%]
 test_ode.py::test_lecture_exercise_4_6 PASSED                            [ 47%]
-test_ode.py::test_stability_function_is_one_step_on_y_equals_lam_y[R_fe] PASSED [ 49%]
+test_ode.py::test_stability_function_is_one_step_on_y_equals_lam_y[R_fe] PASSED [ 48%]
 test_ode.py::test_stability_function_is_one_step_on_y_equals_lam_y[R_rk4] PASSED [ 50%]
-test_ode.py::test_stability_function_is_one_step_on_y_equals_lam_y[R_be] PASSED [ 52%]
-test_ode.py::test_stability_function_is_one_step_on_y_equals_lam_y[R_tr] PASSED [ 53%]
-test_ode.py::test_rk4_real_limit PASSED                                  [ 55%]
-test_ode.py::test_cos_problem_has_exact_solution_cos PASSED              [ 56%]
+test_ode.py::test_stability_function_is_one_step_on_y_equals_lam_y[R_be] PASSED [ 51%]
+test_ode.py::test_stability_function_is_one_step_on_y_equals_lam_y[R_tr] PASSED [ 52%]
+test_ode.py::test_rk4_real_limit PASSED                                  [ 54%]
+test_ode.py::test_cos_problem_has_exact_solution_cos PASSED              [ 55%]
 test_ode.py::test_leveque_table_7_1_stable_rows PASSED                   [ 57%]
-test_ode.py::test_leveque_table_8_1_and_l_stability PASSED               [ 59%]
+test_ode.py::test_leveque_table_8_1_and_l_stability PASSED               [ 58%]
 test_robertson.py::test_mass_conservation_structure PASSED               [ 60%]
-test_robertson.py::test_jacobian_against_complex_step PASSED             [ 62%]
-test_robertson.py::test_fast_slow_eigenvalues PASSED                     [ 63%]
-test_robertson.py::test_rk4_limit_constant PASSED                        [ 65%]
-test_robertson.py::test_log_grid PASSED                                  [ 66%]
-test_robertson.py::test_backward_euler_newton_short PASSED               [ 68%]
-test_robertson.py::test_rk4_fixed_stable_and_unstable PASSED             [ 69%]
+test_robertson.py::test_jacobian_against_complex_step PASSED             [ 61%]
+test_robertson.py::test_fast_slow_eigenvalues PASSED                     [ 62%]
+test_robertson.py::test_rk4_limit_constant PASSED                        [ 64%]
+test_robertson.py::test_log_grid PASSED                                  [ 65%]
+test_robertson.py::test_backward_euler_newton_short PASSED               [ 67%]
+test_robertson.py::test_backward_euler_newton_warns_when_not_converged PASSED [ 68%]
+test_robertson.py::test_rk4_fixed_stable_and_unstable PASSED             [ 70%]
 test_robertson.py::test_reference_solution_at_t40 PASSED                 [ 71%]
 test_tridiagonal.py::test_thomas_hand_examples PASSED                    [ 72%]
-test_tridiagonal.py::test_thomas_random_against_lapack PASSED            [ 73%]
+test_tridiagonal.py::test_thomas_random_against_lapack PASSED            [ 74%]
 test_tridiagonal.py::test_poisson_quadratic_is_exact PASSED              [ 75%]
-test_tridiagonal.py::test_poisson_exact_discrete_error[2] PASSED         [ 76%]
+test_tridiagonal.py::test_poisson_exact_discrete_error[2] PASSED         [ 77%]
 test_tridiagonal.py::test_poisson_exact_discrete_error[4] PASSED         [ 78%]
-test_tridiagonal.py::test_poisson_exact_discrete_error[6] PASSED         [ 79%]
+test_tridiagonal.py::test_poisson_exact_discrete_error[6] PASSED         [ 80%]
 test_tridiagonal.py::test_poisson_exact_discrete_error[8] PASSED         [ 81%]
 test_tridiagonal.py::test_poisson_exact_discrete_error[10] PASSED        [ 82%]
 test_tridiagonal.py::test_poisson_error_formula PASSED                   [ 84%]
 test_tridiagonal.py::test_cvd_matches_discrete_closed_form[0.3-10-ghost] PASSED [ 85%]
-test_tridiagonal.py::test_cvd_matches_discrete_closed_form[0.3-10-one-sided] PASSED [ 86%]
+test_tridiagonal.py::test_cvd_matches_discrete_closed_form[0.3-10-one-sided] PASSED [ 87%]
 test_tridiagonal.py::test_cvd_matches_discrete_closed_form[2.0-10-ghost] PASSED [ 88%]
-test_tridiagonal.py::test_cvd_matches_discrete_closed_form[2.0-10-one-sided] PASSED [ 89%]
+test_tridiagonal.py::test_cvd_matches_discrete_closed_form[2.0-10-one-sided] PASSED [ 90%]
 test_tridiagonal.py::test_cvd_matches_discrete_closed_form[2.0-160-ghost] PASSED [ 91%]
 test_tridiagonal.py::test_cvd_matches_discrete_closed_form[2.0-160-one-sided] PASSED [ 92%]
 test_tridiagonal.py::test_cvd_matches_discrete_closed_form[10.0-200-ghost] PASSED [ 94%]
@@ -8067,7 +8068,7 @@ test_tridiagonal.py::test_cvd_lecture_numbers PASSED                     [ 97%]
 test_tridiagonal.py::test_cvd_orders PASSED                              [ 98%]
 test_tridiagonal.py::test_step_coverage_design PASSED                    [100%]
 
-============================= 69 passed in 1.63s ==============================
+============================== 70 passed in 5.97s ==============================
 
 </pre>
 </div>

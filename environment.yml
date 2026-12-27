@@ -9,3 +9,6 @@ dependencies:
   - jupyterlab
   - pytest
   - ipykernel
+  - pip
+  - pip:
+      - scikit-fem==12.0.2   # week 8 (2D finite elements)

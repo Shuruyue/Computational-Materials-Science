@@ -27,7 +27,7 @@ jobs:
         with:
           node-version: "24"
       - name: Install
-        run: pip install numpy scipy matplotlib pytest scikit-fem==12.0.2
+        run: pip install numpy scipy matplotlib pytest scikit-fem==12.0.2 pycalphad==0.12.0
       - name: week01
         working-directory: week01/work
         run: pytest -q
@@ -57,6 +57,9 @@ jobs:
         run: pytest -q
       - name: week10
         working-directory: week10/work
+        run: pytest -q
+      - name: week11
+        working-directory: week11/work
         run: pytest -q
       - name: Interactive page vs weekly modules (Node.js)
         working-directory: web

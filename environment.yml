@@ -12,3 +12,4 @@ dependencies:
   - pip
   - pip:
       - scikit-fem==12.0.2   # weeks 8 and 9 (2D finite elements)
+      - pycalphad==0.12.0    # week 11 (CALPHAD checks, TDB files)

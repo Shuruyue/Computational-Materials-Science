@@ -1,5 +1,6 @@
 # Course materials stay local: handouts, textbook pages, assignment statements, reference
 # solutions and starter code. Each week publishes only its README.md and my own work/.
+/week*/course/
 /week*/0[1-5]_*
 /week*/code/
 

@@ -7,6 +7,9 @@
 # The written report is handed in to the course, not published
 /week*/work/report.md
 
+# Fields and grain maps of the long runs; the run_*.py script of the week writes them again
+/week*/work/data/
+
 # Textbooks, papers and handouts
 /*.pdf
 /*.zip

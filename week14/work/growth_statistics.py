@@ -1,5 +1,5 @@
-"""Week 14: what is read off the stored runs: mean grain area, dA/dt against the number of sides, local rates
-(lecture notes §15.3, §15.4, §15.6)."""
+"""Week 14: what is read off the stored runs: mean grain area, dA/dt against the number of sides and with the part of the
+corners, local rates (lecture notes §15.3, §15.4, §15.6)."""
 from __future__ import annotations
 
 import numpy as np
@@ -81,6 +81,36 @@ def local_rates(t, A, parts=16, skip=0.8):
 def relative_rate(n_sides, rate, dt):
     """dA/dt divided by RATE (n - 6) and by the factor of the time step: 1 for sharp boundaries."""
     return rate / (RATE * (n_sides - 6) * velocity_factor(dt))
+
+
+@np.errstate(invalid="ignore")                                                     # nan when there is no such grain
+def corner_excess(runs, n, classes, j, dt, b=None, table="by_neighbour"):
+    """Excess of dA/dt over the step law, relative to it, for all grains with a number of sides in `n` (not 6) and a
+    size in `classes` together; from the rows of corner_motion.rows_by_size, by the smallest neighbour or by_own_size.
+
+    `measured`; `corners`, calculated with the measured velocities of the corners, (2/sqrt 3) j S; `rest`, the
+    difference. The standard errors come from the scatter between the blocks of the runs, as in rates_by_sides. Grain
+    by grain: `rms` of the excess in cells per unit of time, and `rms_rest` after subtracting the calculated part.
+    With the coefficients b[n] of finite_width.junction_coefficient also `regular`, calculated from the areas alone.
+    """
+    rows = np.concatenate([np.column_stack([np.full(len(r[table]), i), r[table]]) for i, r in enumerate(runs)])
+    rows = rows[np.isin(rows[:, 2], n) & np.isin(rows[:, 3], classes)]
+    run, block, sides, _, count, rate, S, rate2, rate_S, S2, inverse_root = rows.T
+    law, c = RATE * velocity_factor(dt) * (sides - 6), 2 / np.sqrt(3) * j
+    norm, sign = np.abs(law) * count, np.sign(law)
+    out = dict(count=int(count.sum()))
+    number = np.unique(1e6 * run + block, return_inverse=True)[1]
+    for name, total in (("measured", rate - law * count), ("corners", c * S), ("rest", rate - law * count - c * S)):
+        out[name] = np.sum(sign * total) / norm.sum()
+        off = np.bincount(number, weights=sign * total - out[name] * norm)
+        out[name + "_error"] = np.sqrt(np.sum(off**2) * off.size / max(off.size - 1, 1)) / norm.sum()
+    square = rate2 - 2 * law * rate + law**2 * count                                      # (dA/dt - law)^2
+    product = c * (rate_S - law * S)
+    out.update(rms=np.sqrt(square.sum() / count.sum()),
+               rms_rest=np.sqrt((square - 2 * product + c**2 * S2).sum() / count.sum()))
+    if b is not None:
+        out["regular"] = np.sum(np.abs(law) * [b[int(m)] for m in sides] * inverse_root) / norm.sum()
+    return out
 
 
 def identities(maps):

@@ -90,9 +90,9 @@ def corner_excess(runs, n, classes, j, dt, b=None, table="by_neighbour"):
 
     `measured`; `corners`, calculated with the measured velocities of the corners, (2/sqrt 3) j S; `rest`, the
     difference. The standard errors come from the scatter between the blocks of the runs, as in rates_by_sides (nan with
-    one block); the change of the excess with time adds to this scatter, so they are upper limits. Grain by grain: `rms` of
-    the excess in cells per unit of time, and `rms_rest` after subtracting the calculated part. With the coefficients b[n]
-    of finite_width.junction_coefficient also `regular`, calculated from the areas alone.
+    one block); a change with time adds to this scatter, so those of `measured` and `corners`, which fall, are rather too
+    large. Grain by grain: `rms` of the excess in cells per unit of time, and `rms_rest` after subtracting the calculated
+    part. With the coefficients b[n] of finite_width.junction_coefficient also `regular`, calculated from the areas alone.
     """
     rows = np.concatenate([np.column_stack([np.full(len(r[table]), i), r[table]]) for i, r in enumerate(runs)])
     rows = rows[np.isin(rows[:, 2], n) & np.isin(rows[:, 3], classes)]

@@ -96,15 +96,18 @@ def test_areas_of_grains_that_share_an_order_parameter():
 
 
 def test_remains_of_a_vanished_grain():
-    # the third order parameter is nowhere the largest: what it takes of the two grains belongs to none of the map
+    # the third order parameter is nowhere the largest: what it takes of the two grains belongs to none of the map. It lies
+    # on their boundary, the larger part in the first grain
     i, j = np.meshgrid(np.arange(32), np.arange(32), indexing="ij")
-    bump = np.exp(-((i - 7) ** 2 + (j - 20) ** 2) / 6)
+    bump = np.exp(-((i - 14) ** 2 + (j - 20) ** 2) / 6)
     before, after = (np.stack([i < 16, i >= 16, height * bump]).astype(float) for height in (0.6, 0.4))
     labels = np.argmax(after, axis=0)
-    first, last = (np.sum((height * bump) ** 2 / (1 + (height * bump) ** 2) * (labels == 0)) for height in (0.6, 0.4))
+    first, last = (np.bincount(labels.ravel(), weights=((height * bump) ** 2 / (1 + (height * bump) ** 2)).ravel())
+                   for height in (0.6, 0.4))
     A, rate, remains = area_rates(before, after, 0.25, labels, np.arange(2))
-    np.testing.assert_allclose(remains, [(first + last) / 2, 0], atol=1e-4)
-    assert last > 0.5 and rate[0] == pytest.approx((first - last) / 0.25) and A.sum() + remains.sum() == pytest.approx(1024)
+    np.testing.assert_allclose(remains, (first + last) / 2, atol=1e-4)
+    np.testing.assert_allclose(rate, (first - last) / 0.25, rtol=1e-9)
+    assert last[0] > 2 * last[1] > 0.2 and A.sum() + remains.sum() == pytest.approx(1024)
 
 
 def test_step_correction_of_the_junction_term():
@@ -143,6 +146,8 @@ def test_the_network_run_is_a_polycrystal_run():
     S = np.bincount(arrays["grains"].ravel(), weights=arrays["part"].ravel(), minlength=records["entries"])
     np.testing.assert_allclose(arrays["S"], S, atol=1e-6)
     use, five, lost = arrays["usable"], arrays["usable"] & (arrays["n"] == 5), arrays["remains"] > REMAINS
+    A, rate, S = (arrays[k].astype(float) for k in ("A", "rate", "S"))
+    terms = np.stack([rate, S, rate**2, rate * S, S**2, A**-0.5], axis=1)
     tables = {name: np.array(records[name]) for name in ("by_neighbour", "by_distance", "by_own_size", "by_corner", "left_out")}
     for name, size, edges, low, high in (("by_neighbour", "smallest", AREA_CLASSES, 100, 150),
                                          ("by_own_size", "A", AREA_CLASSES, 100, 150),
@@ -152,12 +157,11 @@ def test_the_network_run_is_a_polycrystal_run():
         for number, mine in ((edges.index(low), keep & (arrays[size] >= low) & (arrays[size] < high)), (-1, five & ~keep)):
             own = (rows[:, 1] == 5) & (rows[:, 2] == number)
             assert rows[own, 3].sum() == mine.sum() and (mine.any() or name == "by_own_size")
-            assert rows[own, 4].sum() == pytest.approx(arrays["rate"][mine].sum(), rel=1e-5)
-            assert rows[own, 5].sum() == pytest.approx(arrays["S"][mine].sum(), rel=1e-5)
+            np.testing.assert_allclose(rows[own, 4:].sum(axis=0), terms[mine].sum(axis=0), rtol=1e-5)
     assert tables["left_out"][:, 3].sum() == records["not_usable"] > 0
     assert tables["left_out"][:, 4].sum() == pytest.approx(arrays["rate"][~use].sum(), rel=1e-5)
     # at each corner of a grain, the smaller one of the two others
-    g, A = arrays["grains"], arrays["A"]
+    g = arrays["grains"]
     other = np.min(np.where(np.eye(3, dtype=bool), np.inf, A[g][:, None, :]), axis=2)
     rows, at = tables["by_corner"], five[g] & (other >= 100) & (other < 150)
     own = (rows[:, 1] == 5) & (rows[:, 2] == AREA_CLASSES.index(100))

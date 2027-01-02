@@ -14,14 +14,14 @@ def test_integrand_at_zero():
     assert np.allclose(debye_integrand(x), x**2 * (1 - x**2 / 12), rtol=1e-12, atol=0)
 
 
-# Trap 2: e^x overflows for x > ~709; the safe form stays finite and tends to 0.
+# Trap 2: numerator and denominator overflow for x > 683.67; the safe form stays finite and tends to 0.
 def test_integrand_no_overflow():
-    x = np.array([710.0, 1000.0, 1e4])
+    x = np.array([683.68, 710.0, 1000.0, 1e4])
     with np.errstate(all="ignore"):
-        assert np.all(np.isnan(debye_integrand_naive(x)))
+        assert np.all(np.isnan(debye_integrand_naive(x))) and debye_integrand_naive(683.67) == 0
     with np.errstate(all="raise", under="ignore"):
         y = debye_integrand(x)
-    assert np.all(np.isfinite(y)) and np.all(y >= 0) and y[0] < 1e-290
+    assert np.all(np.isfinite(y)) and np.all(y >= 0) and y[0] < 1e-285
 
 
 # Away from both traps the two forms are the same function.

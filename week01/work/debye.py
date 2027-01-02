@@ -19,7 +19,7 @@ _X_SMALL = 1e-8
 
 def debye_integrand_naive(x):
     """Textbook form x^4 e^x / (e^x - 1)^2. Kept only to show the two traps:
-    0/0 = nan at x = 0, and inf/inf = nan once e^x overflows (x > ~709)."""
+    0/0 = nan at x = 0, and inf/inf = nan once x^4 e^x overflows as well (x > 683.7)."""
     x = np.asarray(x, float)
     return x**4 * np.exp(x) / (np.exp(x) - 1) ** 2
 

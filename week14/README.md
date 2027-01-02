@@ -1,6 +1,6 @@
 # Week 14: Phase field III — Allen–Cahn, motion by curvature and grain growth
 
-The order parameter of this week is not conserved: φ_t = −L[f′(φ) − κ∇²φ], in Fourier space with the gradient term at the new time. Boundaries then move with a velocity Lκ times their curvature, whatever f is. First the program is checked against its own scheme and against closed forms for the boundary. A shrinking circle gives the syllabus criterion R² = R₀² − 2Lκt; the errors of the time step (17% at Δt = 0.5) and of the finite boundary width (0.4% at R₀ = 20) are both calculated beforehand. Noise runs give the exponent of non-conserved coarsening, and polycrystals with 16 order parameters give ⟨R⟩² ∝ t and the von Neumann–Mullins law. Two things that the plain runs hide are separated here: mergers of grains that share an order parameter, which raise the growth rate by 43%, and the triple junctions, whose calculated effect accounts for the remaining deviation of the grains with 3 to 5 sides.
+The order parameter of this week is not conserved: φ_t = −L[f′(φ) − κ∇²φ], in Fourier space with the gradient term at the new time. Boundaries then move with a velocity Lκ times their curvature, whatever f is. First the program is checked against its own scheme and against closed forms for the boundary. A shrinking circle gives the syllabus criterion R² = R₀² − 2Lκt; the errors of the time step (17% at Δt = 0.5) and of the finite boundary width (0.4% at R₀ = 20) are both calculated beforehand. Noise runs give the exponent of non-conserved coarsening, and polycrystals with 16 order parameters give ⟨R⟩² ∝ t and the von Neumann–Mullins law. Two things that the plain runs hide are separated here: mergers of grains that share an order parameter, which raise the growth rate by 43%, and the triple junctions, whose effect, calculated without a fit, accounts for most of the remaining deviation; what it leaves comes mainly from grains so small that their corners are only a few grid points apart.
 
 The executed notebook [`work/lab14.ipynb`](work/lab14.ipynb) shows every number and figure; [`work/lab14.html`](work/lab14.html) is the same notebook as a web page. The long runs are kept in [`work/results/`](work/results/) and computed again only when their parameters or the code change.
 
@@ -16,7 +16,7 @@ The executed notebook [`work/lab14.ipynb`](work/lab14.ipynb) shows every number 
 | 1 | Single modes, the flat interface, the grain boundary for γ = 1, 1.5 and 3 | gⁿ; week 13's Newton solution; √2/3 and the tanh; a boundary-value problem |
 | 2 | Shrinking circles: five radii, two models, six Δt, three Δx | R₀² − 2Lκt with the factor 1/(1 + 0.4Δt) and the expansion for a finite width |
 | 3 | Coarsening of two phases from noise, 512 × 512 and 1024 × 1024, four seeds each | ½; the theory of Ohta, Jasnow and Kawasaki without free parameters |
-| 4 | Polycrystals with 700 and 2800 grains, with and without mergers of grains that share an order parameter; three Δt; a control run with too few colours; isolated grains with three and four sides | ⟨A⟩ ∝ t; a run with one order parameter per grain; (π/3)Lκ(n − 6) with the step factor and the calculated effect of the junctions |
+| 4 | Polycrystals with 700 and 2800 grains, with and without mergers of grains that share an order parameter; three Δt; a control run with too few colours; isolated grains with three and four sides; the velocities of all corners in two boxes | ⟨A⟩ ∝ t; a run with one order parameter per grain; (π/3)Lκ(n − 6) with the step factor and the calculated effect of the junctions |
 
 ## Key results
 
@@ -25,12 +25,15 @@ The executed notebook [`work/lab14.ipynb`](work/lab14.ipynb) shows every number 
 - **⟨R⟩² ∝ t (syllabus criterion).** The mean grain area ⟨A⟩ = π⟨R⟩² grows linearly, with the 16 colours of the assignment and without mergers (next point). Without them the mean of two boxes with 768 × 768 points and 2800 grains each is 146 + 1.125t over t = 300–1500, and the largest distance of a record from this line is 20. The exponents of ⟨R⟩ are still below ½, 0.290 over t = 100–500 and 0.435 ± 0.014 over 500–1500 (standard error, two seeds), because the offset counts: the lines through t = 100–500 predict 0.419 ± 0.002 for the later window.
 - **Mergers make the grains grow too fast.** 10.5 and 11.3% of the grains that disappear after t = 300 in the large boxes with 16 random colours do not shrink away: they touch a grain of the same colour and become one with it. This raises the growth rate by 43%, from 1.125 to 1.607 (less than half of it by the mergers themselves; the other grains also vanish faster, by 21–24%), and brings the exponent of ⟨R⟩ over t = 500–1500 up to 0.543 and 0.516 by coincidence. In the runs without mergers a grain gets another order parameter before it can meet one of its own colour (a known remedy: [Krill and Chen, 2002](https://doi.org/10.1016/S1359-6454%2802%2900084-8)); a run with one order parameter for every grain shows that this does not disturb the growth. With 6 greedy colours nearly half of the losses are mergers, and the mean area grows four to eight times as fast as without them. All this is an artefact of the model, not physics.
 - **von Neumann–Mullins.** dA/dt is linear in n − 6 with a slope of 1.02 in the runs of the assignment, between π/3 = 1.047 and π/3/1.1 = 0.952. The step factor holds: slope × (1 + 0.4Δt) changes by less than 1% between Δt = 0.125 and 0.5. What is left is an excess of 7–8% over the step law.
-- **The triple junctions** account for this excess for grains with 3, 4 and 5 sides, to within 2% of dA/dt. Where three boundaries overlap, a moving pattern dissipates less than three sharp boundaries would. The excess energy of a junction at rest, −0.641σ_gb, gives the effect without a fit: a grain with n sides shrinks faster by bₙ/√A, with b₄ = 0.967; isolated four-sided grains give 0.95–1.07, depending on the runs and the fit. In the large boxes without mergers the mean excess for n = 3, 4 and 5 is 6.6 ± 0.5, 6.7 ± 0.1 and 6.6 ± 0.3% (standard errors), calculated 5.5, 6.6 and 6.7%. The close agreement for n = 5 is an average over a dependence on the size: 11.4 ± 0.3% (calculated 9.7) up to 250 cells and 4.4 ± 0.1% (5.3) above; the formula is only the leading order in 1/√A. Grains with 3 sides below about 150 cells and with 4 sides below about 100 hardly count in these numbers, because a grain is followed only if 80% of it is covered after 10 time units; above 250 cells this rule removes none. As the grains grow the whole slope approaches the step law, from 10% above it at t = 200–500 to 6% at 1000–1500. Grains with 7 to 10 sides grow 9–11% faster than the step law, and the junctions of a regular grain explain only 4.5–4.7%; the rest is open.
+- **The triple junctions** account for this excess to within 2% of dA/dt for the grains with 3, 4 and 5 sides that can be followed over 10 time units. Where three boundaries overlap, a moving pattern dissipates less than three sharp boundaries would. The excess energy of a junction at rest, −0.641σ_gb, gives the effect without a fit: a grain with n sides shrinks faster by bₙ/√A, with b₄ = 0.967; isolated four-sided grains give 0.95–1.07, depending on the runs and the fit. In the large boxes without mergers the mean excess for n = 3, 4 and 5 is 6.6 ± 0.5, 6.7 ± 0.1 and 6.6 ± 0.3% (standard errors), calculated 5.5, 6.6 and 6.7%. The close agreement for n = 5 is an average over a dependence on the size: 11.4 ± 0.3% (calculated 9.7) up to 250 cells and 4.4 ± 0.1% (5.3) above; the formula is only the leading order in 1/√A. Grains with 3 sides below about 150 cells and with 4 sides below about 100 hardly count in these numbers, because a grain is followed only if 80% of it is covered after 10 time units; above 250 cells this rule removes none. For the smaller ones bₙ/√A is too low (see “All shrinking grains” below). As the grains grow the whole slope approaches the step law, from 10% above it at t = 200–500 to 6% at 1000–1500. Grains with 7 to 10 sides grow 9–11% faster than the step law, and the junctions of a regular grain explain only 4.5–4.7% (next point).
+- **Why the growing grains are faster still.** A corner belongs to three grains, and a small neighbour that shrinks pulls its corners along, faster than the corners of a regular grain would move. With the velocities of all corners, measured in the large boxes in single time steps so that no grain has to be followed, the same formula gives 8.4 of the 10.4% by which grains with 7 to 10 sides exceed the step law; a regular grain would give 4.7%. Only 11% of their corners touch a grain below 100 cells, but these make up three quarters of the 3.7% between the two calculations. The excess is 29% next to a neighbour below 25 cells, and 5.0% with no neighbour below 200 cells and no remains of a vanished one.
+- **What the velocities leave over**, 2.0%, comes from the small neighbours too. The formula is the first order in the velocity and needs corners that are several boundary widths apart. Those of a small grain are fast and close together; it loses area faster than the formula says, as an isolated four-sided grain also does to a smaller extent, and its neighbours gain it. With no neighbour below 200 cells and no remains of a vanished one nothing is left on average (0.0 ± 0.1%). In 71% of the growing grains every corner is more than 4 grid points (1.3 boundary widths) away from the next one and nothing remains of a vanished grain: there the formula gives 6.4 of 6.8%, and it holds grain by grain, with a root mean square deviation of 0.017 instead of 0.113 cells per unit of time.
+- **All shrinking grains**, the small ones included, exceed the step law by 25.4, 14.6 and 8.4% (3, 4 and 5 sides). The velocities of the corners give 25.4, 12.1 and 7.0%, regular grains 15.1, 9.5 and 7.0%. The full agreement for three sides is a coincidence of two deviations with opposite signs.
 - **Non-conserved coarsening.** L_F grows with an exponent of 0.479 ± 0.038 over t = 100–1000 (four seeds, standard deviation), 0.476 ± 0.019 in a box with four times the area. Lines L_F² = L₀² + Kt through the earlier records, t = 20–100, predict 0.483 for that window, so the offset L₀² explains the difference from ½. The slope K = 35.3 ± 1.6 (standard error, larger box) is 15% above the approximate theory (30.8).
 
 ## Validation
 
-Each value, next to an independent check where there is one: the exact factor of the scheme, a Newton solution, a boundary-value problem, a closed form, the expansion for a finite width, the junction theory, a line through earlier records, or a run with one order parameter for every grain. Numbers of grains and exponents of single runs have no check; their scatter between the seeds is in the notebook.
+Each value, next to an independent check where there is one: the exact factor of the scheme, a Newton solution, a boundary-value problem, a closed form, the expansion for a finite width, the junction theory, a line through earlier records, or a run with one order parameter for every grain. Numbers of grains and exponents of single runs have no check; their scatter between the seeds is in the notebook. In the rows of 4f the check contains the velocities of the corners, measured in the same two states as dA/dt, so they test the formula for the junctions and not the run. The excess of a grain with a given number of sides is larger in 4f than in 4c, because 4c counts only grains that keep their number of sides for 10 time units and can be followed. That leaves out most small ones and those with a neighbour about to vanish.
 
 | Task | Quantity | This run | Check | Check from | Rel. diff |
 |---|---|---|---|---|---|
@@ -83,9 +86,12 @@ Each value, next to an independent check where there is one: the exact factor of
 | 4e | j = excess energy/sigma\_gb | −0.64142436 | −0.6414247 | gradient term | 5.2×10⁻⁷ |
 | 4e | b of four-sided grains, dx = 0.5 | 0.95807281 | 0.96662932 | -4 j/sqrt(3 g) | 8.9×10⁻³ |
 | 4e | n = 4, sqrt A = 30: rate, dt = 0.25 | 1.0346517 | 1.0339794 | fit of the dx = 0.5 runs | 6.5×10⁻⁴ |
+| 4f | n = 5 over step, single steps | 1.0837235 | 1.069863 | velocities of the corners | 1.3×10⁻² |
+| 4f | n = 7-10 over step, single steps | 1.104112 | 1.0837428 | velocities of the corners | 1.9×10⁻² |
+| 4f | n = 7-10, corners > 4 apart | 1.0680473 | 1.0640526 | velocities of the corners | 3.8×10⁻³ |
 
 <details>
-<summary>Full summary table (209 rows, as printed at the end of the notebook)</summary>
+<summary>Full summary table (218 rows, as printed at the end of the notebook)</summary>
 
 `05` is the value printed in the course's reference solution (not included in this repository). A `*` in `Rel. diff` means the check value is 0 and the absolute value is shown.
 
@@ -300,6 +306,15 @@ Each value, next to an independent check where there is one: the exact factor of
 | 4e | n = 4, sqrt A = 30: rate, dt = 0.25 | 1.0346517 | 1.0339794 | fit of the dx = 0.5 runs | 6.5×10⁻⁴ |  |
 | 4e | n = 4, sqrt A = 30: rate, dt = 0.5 | 1.0348172 | 1.0339794 | fit of the dx = 0.5 runs | 8.1×10⁻⁴ |  |
 | 4e | n = 3, sqrt A = 20.3: rate | 1.0410412 | 1.0377684 | 1 + b/sqrt A | 3.2×10⁻³ |  |
+| 4f | n = 3 over step, single steps | 1.2540779 | 1.2537375 | velocities of the corners | 2.7×10⁻⁴ |  |
+| 4f | n = 4 over step, single steps | 1.1460456 | 1.1209474 | velocities of the corners | 2.2×10⁻² |  |
+| 4f | n = 5 over step, single steps | 1.0837235 | 1.069863 | velocities of the corners | 1.3×10⁻² |  |
+| 4f | n = 7 over step, single steps | 1.112772 | 1.0887702 | velocities of the corners | 2.2×10⁻² |  |
+| 4f | n = 8 over step, single steps | 1.0985041 | 1.0799001 | velocities of the corners | 1.7×10⁻² |  |
+| 4f | n = 9 over step, single steps | 1.0966954 | 1.0790343 | velocities of the corners | 1.6×10⁻² |  |
+| 4f | n = 10 over step, single steps | 1.1047466 | 1.089203 | velocities of the corners | 1.4×10⁻² |  |
+| 4f | n = 7-10 over step, single steps | 1.104112 | 1.0837428 | velocities of the corners | 1.9×10⁻² |  |
+| 4f | n = 7-10, corners > 4 apart | 1.0680473 | 1.0640526 | velocities of the corners | 3.8×10⁻³ |  |
 
 </details>
 
@@ -308,7 +323,7 @@ Each value, next to an independent check where there is one: the exact factor of
 The deterministic values and the two-phase runs agree with the course's reference solution to the digits it prints, except for the points below; the polycrystals start with other colours and agree within the scatter. Details are in the notebook's last section.
 
 - **Mergers.** The reference solution counts them and shows what they do with greedy colours. That they also raise the growth rate with 16 random colours, by 43%, is not in it.
-- **The 7% of the von Neumann slope** is left open in the reference solution, which names the triple junctions as the first of three possible reasons. Here their effect is calculated, and it accounts for the excess of the grains with 3–5 sides to within 2% of dA/dt; the step factor, which the reference solution doubts for polycrystals, holds.
+- **The 7% of the von Neumann slope** is left open in the reference solution, which names the triple junctions as the first of three possible reasons. Here their effect is calculated, and it accounts for the excess of the grains with 3–5 sides that are large enough to be followed to within 2% of dA/dt and, with the measured velocities of the corners, for 8.4 of the 10.4% of those with 7–10 sides; the step factor, which the reference solution doubts for polycrystals, holds.
 - **The 0.03% at R₀ = 60 and 80** that it takes for noise of the fit is the grid spacing Δx = 1.
 - **Its circles are centred between grid points**, these on a grid point; that changes the fifth digit of the slopes.
 - **η₁ + η₂ in the centre of the boundary** is 1.1274 for γ = 1 and 0.8223 for γ = 3; its 1.1251 and 0.8289 belong to the nearest grid point.
@@ -333,6 +348,10 @@ The deterministic values and the two-phase runs agree with the course's referenc
 
 *Task 4(e). The rate dA/dt over the sharp law with the step factor, against 1/√A. Black: calculated from the energy of a junction at rest. Blue and red lines: isolated grains, two grid spacings and several sizes. Symbols: polycrystals with their standard errors; green: the large boxes without mergers at t = 200–500, 500–1000 and 1000–1500 (for n = 3 only 17, 42 and 48 entries).*
 
+![Corners](work/figures/fig6_corners.png)
+
+*Task 4(f). The excess of dA/dt over the sharp law with the step factor. Grains with 7 to 10 sides in the large boxes without mergers, (a) against the area of their smallest neighbour and (b) against the smallest distance from one of their corners to the next corner; the last point stands for all larger values. (c) An isolated grain with 4 sides while it shrinks. Black solid lines: calculated with the measured velocities of the corners; dotted: for a regular grain of the same size. Grains that hold remains of a vanished neighbour are not shown in (a) and (b). Nothing is fitted.*
+
 ## Files
 
 | File | Contents |
@@ -340,13 +359,14 @@ The deterministic values and the two-phase runs agree with the course's referenc
 | `work/allen_cahn.py` | free energies and forces for one and for p order parameters, the semi-implicit step, the energy, the linear theory |
 | `work/single_grains.py`, `work/run_circles.py` | the circle and the flat grain boundary; the 21 stored circles |
 | `work/finite_width.py` | the corrections for the finite boundary width: circle and triple junction |
+| `work/corner_motion.py`, `work/run_corners.py` | the velocities of the corners and what they add to dA/dt; the 4 stored runs for it |
 | `work/grains.py` | Voronoi cells, colours, periodic labels, sides, tracking, new colours during a run |
 | `work/growth_runs.py`, `work/run_growth.py` | one long run with its records; the 34 stored long runs |
-| `work/growth_statistics.py` | dA/dt by the number of sides, local rates, the theory of two-phase coarsening |
+| `work/growth_statistics.py` | dA/dt by the number of sides and with the part of the corners, local rates, the theory of two-phase coarsening |
 | `work/results/` | the records of the stored runs |
-| `work/test_*.py` | 35 tests |
+| `work/test_*.py` | 52 tests |
 | `work/lab14.ipynb`, `work/lab14.html` | the executed notebook |
-| `work/figures/` | the five figures above |
+| `work/figures/` | the six figures above |
 
 The Fourier grid, the noise, the store of long runs, the fits and the Cahn–Hilliard runs shown for comparison come from [`week13/work`](../week13/work/).
 
@@ -359,6 +379,7 @@ pytest -q
 jupyter lab lab14.ipynb      # Run All, under a minute with results/ in place
 python run_circles.py        # only the circles that are missing; all take about 2 min with 8 processes
 python run_growth.py         # only the long runs that are missing; all take about an hour with 6 processes
+python run_corners.py        # the same for Task 4(f); all take about 45 minutes
 ```
 
-`run_growth.py` also writes the fields of Figure 2 and the grain maps of Figure 3 to `work/data/`, which is not in the repository; without them the notebook leaves out those panels. After a change of the figures only the notebook has to run again.
+`run_growth.py` also writes the fields of Figure 2 and the grain maps of Figure 3 to `work/data/`, which is not in the repository; without them the notebook leaves out those panels. `run_corners.py` keeps the values of every grain and every corner there, which the notebook does not need. After a change of the figures only the notebook has to run again.

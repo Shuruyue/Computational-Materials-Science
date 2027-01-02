@@ -8465,7 +8465,7 @@ so the data sit on the plateau. Decades dropped per +2 cells keep growing: faste
 <p><strong>Two numerical pitfalls and how they are handled (<code>debye_integrand</code> in <code>debye.py</code>):</strong></p>
 <ol>
 <li>$x \to 0$: the textbook form is $0/0$. The first grid point is $x=0$, which gives <code>nan</code>, and the whole integral becomes <code>nan</code>. Fix: for $x &lt; 10^{-8}$ the limit $x^2$ is used directly (the next term, $-x^4/12$, is smaller than the round-off); otherwise <code>expm1</code> computes $1-e^{-x} = -\mathrm{expm1}(-x)$, which loses no significant digits to cancellation at small $x$.</li>
-<li>Large $x$ (low temperature): $e^x$ overflows to <code>inf</code> for $x &gt; 709.8$, and <code>inf/inf = nan</code>. Fix: the integrand is rewritten as $x^4 e^{-x}/(1-e^{-x})^2$, which contains only $e^{-x}$; when that becomes too small it underflows harmlessly to 0.</li>
+<li>Large $x$ (low temperature): the denominator overflows first, for $x &gt; 354.9$, and the quotient is 0 instead of something below $10^{-143}$, which is harmless. For $x &gt; 683.7$ the numerator $x^4 e^x$ overflows too, and <code>inf/inf = nan</code>. Fix: the integrand is rewritten as $x^4 e^{-x}/(1-e^{-x})^2$, which contains only $e^{-x}$; when that becomes too small it underflows harmlessly to 0.</li>
 </ol>
 <p>The next cell lists the values of both forms at the pitfalls.</p>
 </div>
@@ -8479,14 +8479,16 @@ so the data sit on the plateau. Decades dropped per +2 cells keep growing: faste
 <div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">x_demo</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1e-9</span><span class="p">,</span> <span class="mf">1e-3</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">50.0</span><span class="p">,</span> <span class="mf">709.0</span><span class="p">,</span> <span class="mf">710.0</span><span class="p">,</span> <span class="mf">1000.0</span><span class="p">])</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">x_demo</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1e-9</span><span class="p">,</span> <span class="mf">1e-3</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">50.0</span><span class="p">,</span> <span class="mf">400.0</span><span class="p">,</span> <span class="mf">683.0</span><span class="p">,</span> <span class="mf">684.0</span><span class="p">,</span> <span class="mf">1000.0</span><span class="p">])</span>
 <span class="k">with</span> <span class="n">np</span><span class="o">.</span><span class="n">errstate</span><span class="p">(</span><span class="nb">all</span><span class="o">=</span><span class="s1">'ignore'</span><span class="p">):</span>
     <span class="n">naive</span> <span class="o">=</span> <span class="n">debye_integrand_naive</span><span class="p">(</span><span class="n">x_demo</span><span class="p">)</span>
 <span class="n">safe</span> <span class="o">=</span> <span class="n">debye_integrand</span><span class="p">(</span><span class="n">x_demo</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'        x      textbook form      safe form'</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">x_demo</span><span class="p">,</span> <span class="n">naive</span><span class="p">,</span> <span class="n">safe</span><span class="p">):</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s1">9.3g</span><span class="si">}</span><span class="s1">   </span><span class="si">{</span><span class="n">a</span><span class="si">:</span><span class="s1">14.6e</span><span class="si">}</span><span class="s1">   </span><span class="si">{</span><span class="n">b</span><span class="si">:</span><span class="s1">14.6e</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="se">\n</span><span class="s1">upper limit theta/T exceeds 709.8 (textbook form fails) below T = </span><span class="si">{</span><span class="n">THETA_CU</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">709.78</span><span class="si">:</span><span class="s1">.3f</span><span class="si">}</span><span class="s1"> K'</span><span class="p">)</span>
+<span class="n">ln_max</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">finfo</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">)</span>
+<span class="n">x_nan</span> <span class="o">=</span> <span class="n">brentq</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span> <span class="o">+</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">-</span> <span class="n">ln_max</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">709</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="se">\n</span><span class="s1">(e^x - 1)^2 overflows for x &gt; </span><span class="si">{</span><span class="n">ln_max</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="si">:</span><span class="s1">.1f</span><span class="si">}</span><span class="s1"> and x^4 e^x for x &gt; </span><span class="si">{</span><span class="n">x_nan</span><span class="si">:</span><span class="s1">.1f</span><span class="si">}</span><span class="s1">; the textbook form is nan when theta/T is larger than that, below T = </span><span class="si">{</span><span class="n">THETA_CU</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">x_nan</span><span class="si">:</span><span class="s1">.4f</span><span class="si">}</span><span class="s1"> K'</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'note x = 1e-9: textbook form gives 9.999998e-19 instead of 1e-18 (e^x - 1 loses digits); expm1 does not'</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -8506,11 +8508,12 @@ so the data sit on the plateau. Decades dropped per +2 cells keep growing: faste
     0.001     9.999999e-07     9.999999e-07
         1     9.206736e-01     9.206736e-01
        50     1.205469e-15     1.205469e-15
-      709              nan    3.074661e-297
-      710              nan    1.137500e-297
+      400     0.000000e+00    4.902834e-164
+      683     0.000000e+00    5.182648e-286
+      684              nan    1.917780e-286
     1e+03              nan     0.000000e+00
 
-upper limit theta/T exceeds 709.8 (textbook form fails) below T = 0.483 K
+(e^x - 1)^2 overflows for x &gt; 354.9 and x^4 e^x for x &gt; 683.7; the textbook form is nan when theta/T is larger than that, below T = 0.5017 K
 note x = 1e-9: textbook form gives 9.999998e-19 instead of 1e-18 (e^x - 1 loses digits); expm1 does not
 </pre>
 </div>

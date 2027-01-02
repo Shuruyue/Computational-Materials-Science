@@ -86,12 +86,13 @@ def relative_rate(n_sides, rate, dt):
 @np.errstate(invalid="ignore")                                                     # nan when there is no such grain
 def corner_excess(runs, n, classes, j, dt, b=None, table="by_neighbour"):
     """Excess of dA/dt over the step law, relative to it, for all grains with a number of sides in `n` (not 6) and a
-    size in `classes` together; from the rows of corner_motion.rows_by_size, by the smallest neighbour or by_own_size.
+    class in `classes` together; from one of the first three tables of corner_motion.network_rows.
 
     `measured`; `corners`, calculated with the measured velocities of the corners, (2/sqrt 3) j S; `rest`, the
-    difference. The standard errors come from the scatter between the blocks of the runs, as in rates_by_sides. Grain
-    by grain: `rms` of the excess in cells per unit of time, and `rms_rest` after subtracting the calculated part.
-    With the coefficients b[n] of finite_width.junction_coefficient also `regular`, calculated from the areas alone.
+    difference. The standard errors come from the scatter between the blocks of the runs, as in rates_by_sides (nan with
+    one block); the change of the excess with time adds to this scatter, so they are upper limits. Grain by grain: `rms` of
+    the excess in cells per unit of time, and `rms_rest` after subtracting the calculated part. With the coefficients b[n]
+    of finite_width.junction_coefficient also `regular`, calculated from the areas alone.
     """
     rows = np.concatenate([np.column_stack([np.full(len(r[table]), i), r[table]]) for i, r in enumerate(runs)])
     rows = rows[np.isin(rows[:, 2], n) & np.isin(rows[:, 3], classes)]
@@ -103,7 +104,8 @@ def corner_excess(runs, n, classes, j, dt, b=None, table="by_neighbour"):
     for name, total in (("measured", rate - law * count), ("corners", c * S), ("rest", rate - law * count - c * S)):
         out[name] = np.sum(sign * total) / norm.sum()
         off = np.bincount(number, weights=sign * total - out[name] * norm)
-        out[name + "_error"] = np.sqrt(np.sum(off**2) * off.size / max(off.size - 1, 1)) / norm.sum()
+        blocks = off.size if off.size > 1 else np.nan
+        out[name + "_error"] = np.sqrt(np.sum(off**2) * blocks / (blocks - 1)) / norm.sum()
     square = rate2 - 2 * law * rate + law**2 * count                                      # (dA/dt - law)^2
     product = c * (rate_S - law * S)
     out.update(rms=np.sqrt(square.sum() / count.sum()),
@@ -111,6 +113,19 @@ def corner_excess(runs, n, classes, j, dt, b=None, table="by_neighbour"):
     if b is not None:
         out["regular"] = np.sum(np.abs(law) * [b[int(m)] for m in sides] * inverse_root) / norm.sum()
     return out
+
+
+@np.errstate(invalid="ignore")
+def corner_shares(runs, n, classes, j, dt, b):
+    """What the corners whose smaller other grain has a class in `classes` add to `corners` and `regular` of corner_excess:
+    (their share of all corners of the grains with a number of sides in `n`, measured velocities, regular grains)."""
+    _, sides, kind, count, part, inverse_root = np.concatenate([r["by_corner"] for r in runs]).T
+    of_n, use = np.isin(sides, n), np.isin(sides, n) & np.isin(kind, classes)
+    law = RATE * velocity_factor(dt) * (sides - 6)
+    norm = np.sum((np.abs(law) * count / sides)[of_n])                                # a grain has as many corners as sides
+    regular = np.abs(law) / sides * np.array([b.get(int(m), np.nan) for m in sides]) * inverse_root
+    return (count[use].sum() / count[of_n].sum(), np.sum((np.sign(law) * 2 / np.sqrt(3) * j * part)[use]) / norm,
+            regular[use].sum() / norm)
 
 
 def identities(maps):
